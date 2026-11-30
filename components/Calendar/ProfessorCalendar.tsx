@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState, useRef } from "react";
 import FullCalendar from "@fullcalendar/react";
 import interactionPlugin from "@fullcalendar/interaction";
 import timeGridPlugin from "@fullcalendar/timegrid";
@@ -10,6 +10,7 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { useRouter } from "next/navigation";
 
+import MobileAgenda from "@/components/Calendar/MobileAgenda";
 import { createClient } from "@/lib/supabase/client";
 
 type Booking = {
@@ -45,6 +46,8 @@ export default function ProfessorCalendar({
   const [isCancelling, setIsCancelling] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const router = useRouter();
+  const calendarRef = useRef<FullCalendar>(null);
+  useEffect(() => { if (window.matchMedia("(max-width: 640px)").matches) calendarRef.current?.getApi().changeView("timeGridDay"); }, []);
 
   useEffect(() => {
     setBookings(initialBookings);
@@ -82,7 +85,7 @@ export default function ProfessorCalendar({
         title: booking.student_name,
         start: toDateTime(booking.date, booking.start_time),
         end: toDateTime(booking.date, booking.end_time),
-        backgroundColor: booking.status === "cancelled" ? "#94a3b8" : "#0f766e",
+        backgroundColor: booking.status === "cancelled" ? "#827c83" : "#78668d",
         textColor: "#ffffff",
         extendedProps: booking,
       })),
@@ -161,8 +164,10 @@ export default function ProfessorCalendar({
   }
 
   return (
-    <div className="rounded-[28px] border border-slate-200/80 bg-white/90 p-4 shadow-sm backdrop-blur sm:p-6">
-      <FullCalendar
+    <div className="panel-calendar">
+      <MobileAgenda bookings={bookings} onSelect={setSelectedBooking} />
+      <div className="desktop-calendar"><FullCalendar
+        ref={calendarRef}
         plugins={[timeGridPlugin, interactionPlugin]}
         locale={esLocale}
         initialView="timeGridWeek"
@@ -184,11 +189,11 @@ export default function ProfessorCalendar({
           day: "Dia",
         }}
         dayHeaderFormat={{ weekday: "short", day: "numeric" }}
-      />
+      /></div>
 
       {selectedBooking ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
-          <div className="w-full max-w-md rounded-[28px] bg-white p-6 shadow-xl">
+        <div className="booking-modal-backdrop">
+          <div className="booking-modal">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold text-slate-900">

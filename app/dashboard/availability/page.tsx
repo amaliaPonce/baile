@@ -21,17 +21,7 @@ export default async function AvailabilityPage() {
 
   return (
     <section className="space-y-6">
-      <div className="rounded-[28px] border border-white/70 bg-white/80 p-6 shadow-sm backdrop-blur sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-700">
-          Configuracion
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
-          Disponibilidad semanal
-        </h1>
-        <p className="mt-3 text-sm text-slate-500">
-          Define que franjas semanales aparecen en tu pagina publica de reservas.
-        </p>
-      </div>
+      <div className="panel-heading"><p className="panel-kicker"><span /> TU DISPONIBILIDAD / 02</p><div className="panel-title-row"><div><h1>Horarios<span>.</span></h1><p>Elige los días, las horas y la duración de tus clases.</p></div><span className="panel-heading-mark">PC / CLASES</span></div></div>
 
       <AvailabilityForm
         initialSlots={slots ?? []}

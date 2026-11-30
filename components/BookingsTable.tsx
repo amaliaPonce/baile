@@ -91,7 +91,7 @@ export default function BookingsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
+    <div className="bookings-wrap">
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-slate-200">
           <thead className="bg-slate-50/90">
@@ -109,24 +109,25 @@ export default function BookingsTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 bg-white text-sm text-slate-700">
+            {bookings.length === 0 && <tr><td colSpan={10} className="empty-bookings">Todavía no hay reservas.</td></tr>}
             {bookings.map((booking) => (
               <tr key={booking.id} className="transition hover:bg-slate-50/80">
-                <td className="px-4 py-4 font-medium text-slate-900">
+                <td data-label="Fecha" className="px-4 py-4 font-medium text-slate-900">
                   {format(
                     new Date(`${booking.date}T${booking.start_time}`),
                     "d MMM yyyy",
                     { locale: es },
                   )}
                 </td>
-                <td className="px-4 py-4">
+                <td data-label="Hora" className="px-4 py-4">
                   {booking.start_time.slice(0, 5)}-{booking.end_time.slice(0, 5)}
                 </td>
-                <td className="px-4 py-4">{booking.student_name}</td>
-                <td className="px-4 py-4">{booking.student_dance_style || "—"}</td>
-                <td className="px-4 py-4">{booking.student_level || "—"}</td>
-                <td className="px-4 py-4">{booking.student_phone || "—"}</td>
-                <td className="px-4 py-4">{booking.student_email}</td>
-                <td className="px-4 py-4">
+                <td data-label="Alumno" className="px-4 py-4">{booking.student_name}</td>
+                <td data-label="Estilo" className="px-4 py-4">{booking.student_dance_style || "—"}</td>
+                <td data-label="Nivel" className="px-4 py-4">{booking.student_level || "—"}</td>
+                <td data-label="Teléfono" className="px-4 py-4">{booking.student_phone || "—"}</td>
+                <td data-label="Email" className="px-4 py-4">{booking.student_email}</td>
+                <td data-label="Estado" className="px-4 py-4">
                   <span
                     className={`inline-flex rounded-full px-3 py-1.5 text-xs font-medium ${
                       booking.status === "cancelled"
@@ -137,8 +138,8 @@ export default function BookingsTable({
                     {booking.status === "cancelled" ? "cancelada" : "confirmada"}
                   </span>
                 </td>
-                <td className="px-4 py-4">{booking.notes || "—"}</td>
-                <td className="px-4 py-4 text-right">
+                <td data-label="Notas" className="px-4 py-4">{booking.notes || "—"}</td>
+                <td data-label="Acciones" className="px-4 py-4 text-right">
                   <button
                     type="button"
                     onClick={() => handleDeleteBooking(booking.id)}

@@ -95,14 +95,15 @@ export default function AvailabilityForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-[28px] border border-slate-200/80 bg-white/90 p-6 shadow-sm backdrop-blur sm:p-8"
+      className="availability-form"
     >
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <div className="rounded-[24px] border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-5">
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+      <div className="availability-layout">
+        <div className="duration-card">
+          <label htmlFor="session-duration" className="mb-2 block text-sm font-medium text-slate-700">
             Duracion de la clase
           </label>
           <input
+            id="session-duration"
             type="number"
             min={15}
             max={240}
@@ -117,8 +118,8 @@ export default function AvailabilityForm({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-[24px] border border-slate-200">
-          <div className="grid grid-cols-[1.4fr_0.7fr_1fr_1fr] gap-4 bg-slate-50 px-4 py-4 text-sm font-medium text-slate-600">
+        <div className="availability-days">
+          <div className="availability-head">
             <span>Dia</span>
             <span>Activo</span>
             <span>Inicio</span>
@@ -128,14 +129,15 @@ export default function AvailabilityForm({
             {rows.map((row, index) => (
               <div
                 key={row.day_of_week}
-                className="grid grid-cols-[1.4fr_0.7fr_1fr_1fr] items-center gap-4 px-4 py-4 transition hover:bg-slate-50/80"
+                className={`availability-row ${row.is_active ? "" : "is-inactive"}`}
               >
                 <span className="text-sm font-medium text-slate-900">
                   {row.label}
                 </span>
-                <label className="inline-flex items-center">
+                <label className="availability-active"><span>{row.is_active ? "Disponible" : "No disponible"}</span>
                   <input
                     type="checkbox"
+                    aria-label={`Activar ${row.label}`}
                     checked={row.is_active}
                     onChange={(event) =>
                       updateRow(index, "is_active", event.target.checked)
@@ -143,22 +145,24 @@ export default function AvailabilityForm({
                     className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
                   />
                 </label>
-                <input
+                <label className="time-field"><span>Desde</span><input
                   type="time"
+                  aria-label={`Inicio ${row.label}`}
                   value={row.start_time}
                   onChange={(event) =>
                     updateRow(index, "start_time", event.target.value)
                   }
                   className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none ring-teal-500 transition focus:ring-2"
-                />
-                <input
+                /></label>
+                <label className="time-field"><span>Hasta</span><input
                   type="time"
+                  aria-label={`Fin ${row.label}`}
                   value={row.end_time}
                   onChange={(event) =>
                     updateRow(index, "end_time", event.target.value)
                   }
                   className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none ring-teal-500 transition focus:ring-2"
-                />
+                /></label>
               </div>
             ))}
           </div>
@@ -171,7 +175,7 @@ export default function AvailabilityForm({
       <button
         type="submit"
         disabled={isSaving}
-        className="rounded-full bg-slate-950 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+        className="panel-button"
       >
         {isSaving ? "Guardando..." : "Guardar disponibilidad"}
       </button>

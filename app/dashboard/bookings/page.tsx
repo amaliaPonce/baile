@@ -15,17 +15,7 @@ export default async function BookingsPage() {
 
   return (
     <section className="space-y-6">
-      <div className="rounded-[28px] border border-white/70 bg-white/80 p-6 shadow-sm backdrop-blur sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-700">
-          Gestion
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
-          Reservas
-        </h1>
-        <p className="mt-3 text-sm text-slate-500">
-          Lista completa de clases, incluidas las sesiones canceladas.
-        </p>
-      </div>
+      <div className="panel-heading"><p className="panel-kicker"><span /> TUS CLASES / 03</p><div className="panel-title-row"><div><h1>Reservas<span>.</span></h1><p>Consulta los datos y el estado de cada reserva.</p></div><span className="panel-heading-mark">PC / CLASES</span></div></div>
 
       <BookingsTable professorId={profile.id} initialBookings={bookings ?? []} />
     </section>
