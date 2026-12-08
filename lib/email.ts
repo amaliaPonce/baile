@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getResendClient, getResendSender } from "@/lib/resend";
+import nodemailer from "nodemailer";
 
 export type BookingEmailPayload = {
   bookingId: string;
@@ -33,8 +33,24 @@ function emailShell(title: string, body: string) {
 }
 
 export async function sendBookingEmails(payload: BookingEmailPayload) {
-  const resend = getResendClient();
-  const from = getResendSender();
+  const { SMTP_HOST: host, SMTP_FROM_EMAIL: from, SMTP_USER: user, SMTP_PASSWORD: pass } = process.env;
+  const port = Number(process.env.SMTP_PORT);
+  if (!host || !from || !user || !pass || !Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("Missing or invalid booking SMTP configuration.");
+  }
+
+  const secure = port === 465;
+  const mailer = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    requireTLS: !secure,
+    auth: { user, pass },
+    dnsTimeout: 5000,
+    connectionTimeout: 5000,
+    greetingTimeout: 5000,
+    socketTimeout: 10000,
+  });
 
   const studentHtml = emailShell(
     "Reserva confirmada",
@@ -62,23 +78,25 @@ export async function sendBookingEmails(payload: BookingEmailPayload) {
   );
 
   async function sendEmail(recipient: "student" | "professor", to: string, subject: string, html: string) {
-    const { data, error } = await resend.emails.send(
-      { from, to, subject, html },
-      { idempotencyKey: `booking/${payload.bookingId}/${recipient}` },
-    ).catch(() => ({ data: null, error: null }));
+    try {
+      const { accepted, messageId } = await mailer.sendMail({ from, to, subject, html });
+      if (accepted.length === 0) {
+        console.error("Booking email recipient rejected", { bookingId: payload.bookingId, recipient });
+        return false;
+      }
 
-    if (!data) {
+      console.info("Booking email accepted", { bookingId: payload.bookingId, recipient, messageId });
+      return true;
+    } catch (error) {
+      const smtpError = error as { code?: string; responseCode?: number };
       console.error("Booking email rejected", {
         bookingId: payload.bookingId,
         recipient,
-        error: error?.name ?? "no_response",
-        status: error?.statusCode,
+        code: smtpError?.code,
+        status: smtpError?.responseCode,
       });
       return false;
     }
-
-    console.info("Booking email accepted", { bookingId: payload.bookingId, recipient, emailId: data.id });
-    return true;
   }
 
   const [studentSent, professorSent] = await Promise.all([

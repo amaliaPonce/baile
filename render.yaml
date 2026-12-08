@@ -16,9 +16,15 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      - key: RESEND_API_KEY
+      - key: SMTP_HOST
         sync: false
-      - key: RESEND_FROM_EMAIL
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
         sync: false
       - key: PROFESSOR_DASHBOARD_PASSWORD
         sync: false
