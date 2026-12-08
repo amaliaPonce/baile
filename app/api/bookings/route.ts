@@ -54,7 +54,7 @@ export async function POST(request: Request) {
           .maybeSingle(),
         supabase
           .from("profiles")
-          .select("name")
+          .select("name, slug")
           .eq("id", payload.professor_id)
           .single(),
       ]);
@@ -102,10 +102,12 @@ export async function POST(request: Request) {
       );
     }
 
-    let emailError: string | null = null;
+    let studentSent = false;
+    let professorSent = false;
 
     try {
-      await sendBookingEmails({
+      ({ studentSent, professorSent } = await sendBookingEmails({
+        bookingId: booking.id,
         studentEmail: payload.student_email,
         studentName: payload.student_name,
         studentPhone: payload.student_phone,
@@ -121,19 +123,20 @@ export async function POST(request: Request) {
         startTime: normalizeTime(payload.start_time),
         endTime: normalizeTime(payload.end_time),
         notes: payload.notes || undefined,
-      });
+      }));
     } catch (error) {
-      emailError = error instanceof Error ? error.message : "No se pudo enviar el email.";
-      console.error("Booking email error:", error);
+      console.error("Booking email setup error", { bookingId: booking.id, error });
     }
 
-    const publicSlug = (await getSingleProfessorProfile()).slug;
     revalidatePath("/");
-    revalidatePath(`/book/${publicSlug}`);
+    if (professor?.slug) {
+      revalidatePath(`/book/${professor.slug}`);
+    }
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/bookings");
 
-    return NextResponse.json({ bookingId: booking.id, emailError });
+    const emailError = studentSent ? null : "No se pudo enviar el correo de confirmación.";
+    return NextResponse.json({ bookingId: booking.id, emailError, professorSent });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Error inesperado." },

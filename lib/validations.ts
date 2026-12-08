@@ -29,16 +29,3 @@ export const availabilityPayloadSchema = z.object({
   slots: z.array(availabilityItemSchema),
 });
 
-export const emailPayloadSchema = z.object({
-  studentEmail: z.string().email(),
-  studentName: z.string().min(1),
-  studentPhone: z.string().optional(),
-  studentDanceStyle: z.string().optional(),
-  studentLevel: z.string().optional(),
-  professorEmail: z.string().email().optional(),
-  professorName: z.string().min(1),
-  date: z.string(),
-  startTime: z.string(),
-  endTime: z.string(),
-  notes: z.string().optional(),
-});

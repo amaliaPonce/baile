@@ -23,6 +23,7 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 RESEND_API_KEY=
+RESEND_FROM_EMAIL=
 ```
 
 5. Install dependencies:
@@ -56,6 +57,6 @@ npm run dev
 
 ## Notes
 
-- Resend uses `onboarding@resend.dev` as the sender by default. Replace it in [`lib/resend.ts`](/Users/Amalia/Desktop/C_/clasesBaile/lib/resend.ts) if you have a verified domain.
+- Set `RESEND_FROM_EMAIL` to an email address under a verified Resend sending domain. Use the same Resend team for the API key and the domain.
 - Public booking depends on the SQL policies in the migration, including public profile lookup by `slug`.
 - This workspace is currently on Node `18.16.1`. Next `14.2.30` requires `18.17.0` or newer, so upgrade Node before local production builds.

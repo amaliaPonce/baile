@@ -3,7 +3,7 @@ const requiredPublicEnv = [
   "NEXT_PUBLIC_SUPABASE_ANON_KEY",
 ] as const;
 
-const requiredServerEnv = ["SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY"] as const;
+const requiredServerEnv = ["SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "RESEND_FROM_EMAIL"] as const;
 
 export function getMissingPublicEnv() {
   return requiredPublicEnv.filter((key) => !process.env[key]);

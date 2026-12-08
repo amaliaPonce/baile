@@ -24,6 +24,7 @@ type Confirmation = {
   studentName: string;
   studentEmail: string;
   emailError?: string | null;
+  professorSent?: boolean;
 };
 
 export default function BookingForm({
@@ -125,6 +126,7 @@ export default function BookingForm({
       studentName,
       studentEmail,
       emailError: payload.emailError,
+      professorSent: payload.professorSent,
     });
     } catch {
       setError("No se ha podido comprobar el resultado de la reserva. Contacta con Pablo antes de intentarlo de nuevo.");
@@ -143,7 +145,11 @@ export default function BookingForm({
         </div>
         <div className="space-y-6 p-6 sm:p-8">
           <p className="text-sm" role="status">{confirmation.emailError ? "La reserva se ha guardado, pero no se ha podido enviar el correo de confirmación." : "Recibirás la confirmación de tu clase por correo electrónico."}</p>
-          {confirmation.emailError ? <p className="text-sm text-[#8a4e25]">{confirmation.emailError}</p> : null}
+          {confirmation.professorSent === false ? (
+            <p className="text-sm text-[#8a4e25]" role="status">
+              No se ha podido enviar el aviso a Pablo. Puedes ponerte en contacto con él para confirmar que ha visto la reserva.
+            </p>
+          ) : null}
           <dl className="grid gap-4 border-y border-[#d7d1cc] py-5 sm:grid-cols-2">
             <div><dt className={stepClass}>Profesor</dt><dd className="mt-2 font-medium">{professorName}</dd></div>
             <div><dt className={stepClass}>Alumno</dt><dd className="mt-2 break-words font-medium">{confirmation.studentName}</dd></div>
